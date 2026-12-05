@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.cache/
+videos/*/build/
+videos/*/out/
+
+# your own work stays local
+videos/*
+!videos/.gitkeep
+research/*
+!research/.gitkeep
