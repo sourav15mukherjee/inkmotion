@@ -75,3 +75,33 @@ videos). Read after `craft.md`. Their sources are not part of this repo; the les
 - **`fill: 'paper'` is not a token**; use `bg` for a background-coloured fill.
 - **Moving dots need their start position kept** (`mpos`) so `kit.move` deltas land on target; mark deliberate pass-through overlaps with `data-overlap-ok`.
 - Kokoro lexicon added: `Cajal: 'Kah-hahl'`, `Golgi: 'Goal-jee'`, `Loewi: 'Low-ee'`, `myelin: 'my-uh-lin'`. Unverified by ear.
+
+## Round 6: what happened after publishing (2026-12-10)
+- **A good topic score doesn't mean views on a small channel.** On a channel whose audience came from Shorts on another subject, 4–6 minute explainers got tens of views in their first 1–2 weeks, while 1-minute Shorts had reached hundreds. Long-form reach builds slowly through search and suggested traffic. Judge a video at 4–6 weeks, not days.
+- **Keep per-channel numbers out of the repo.** Put them in `research/` (gitignored), e.g. `research/channel-insights.md`.
+- **Free up space after publishing.** Rendered media and `build/` can be deleted (send them to the Recycle Bin): script, scenes, `thumbnail.js` and `meta.js` regenerate everything. Keep `out/youtube.txt` and `metadata.json` as a record of what was published.
+
+## Round 7: GPS and the notebook style (2026-12-15)
+- **Shorts reach far more people than the long videos, but few click through.** A Short that tells the whole story gives no reason to click. Make each promo Short a cliffhanger: ask the question, show one sourced fact, stop before the answer, "full video ↓". Make 2–3 per long video.
+- **Icons used through a helper must be declared** (`export const icons = ['satellite']`); the bundler only sees literal `kit.icon('name')` calls.
+- **`tl.fromTo` renders its "from" state at frame 0** unless `immediateRender: false`, so an element can show long before its cue.
+- **Scale rough SVG groups with `svgOrigin: 'x y'`**, not `transformOrigin`; for emphasis an opacity yoyo is safer than `kit.pulse` on SVG.
+- **Editing from PowerShell:** `node -e` with nested quotes breaks; write a small `.cjs`/Python script or use the Edit tool.
+- **Notebook style** (`videos/qr/scenes/_nb.js`): `bg('paper', { lines: 'ruled' })`, a red margin line, `kit.hand` headings, `boil: true` sketches, sticky notes. The hand font renders small for its size, so notes need about 1.3× the size of other text.
+- **Real data beats a mock-up.** The QR video draws codes from real matrices (generated with the `qrcode` npm package in a scratch folder, written to `_qrdata.js`), including the data-placement order and the mask. Scan a rendered frame (`frames --at`) to prove on-screen claims such as "this still scans".
+- **A full-stage helper element that never gets revealed is visible from frame 0** (the QR quiet-zone rect hid a whole beat). Every helper that adds elements should hide them until their reveal.
+
+
+## Round 8: what the QR results taught, and kit upgrades (2026-12-19)
+
+- **Results after a few days:** the notebook-style QR video, an everyday search topic, beat the earlier dark-theme
+  videos several times over, and its three Shorts did very differently from each other (about 10× apart).
+- **The Short that wins shows a claim the viewer can test, with proof on screen in the first second.** A question
+  came second; a safety warning came last. Lead each Short with something the viewer could try.
+- **Upload order matters:** the long video first, then one Short a day with *Related video* set. A Short uploaded
+  before its long video can't link to it.
+- **The notebook look is now in the kit** (`kit.notebook`, `note`, `sticky`, `pencil`, `band`), so a video no longer
+  needs its own `_nb.js` copy. A rotate on an element you also `place()` or `reveal()` is overwritten: put tilt on an
+  inner layer.
+- **`new --short`** scaffolds a Short; `meta.js` `related:` links it to its long video.
+- A video with no narrated beats (holds only) used to crash `build`; fixed.

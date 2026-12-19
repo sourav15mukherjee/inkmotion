@@ -60,9 +60,19 @@ export async function meta(slug, flags = {}) {
   if (/[<>]/.test(title)) E('title contains < or > (not allowed by YouTube)');
   if (title && title === title.toUpperCase() && /[A-Z]{6}/.test(title)) Wn('title is all caps');
 
+  // --- Shorts (vertical): no chapters or custom thumbnail; they live to send viewers to a long video
+  const isShort = script.size.h > script.size.w;
+  if (isShort && timing.duration > 180) E(`a vertical video must be 3:00 or shorter to count as a Short (this is ${Math.round(timing.duration)} s)`);
+  if (isShort && !/#shorts/i.test(title)) Wn('Short title has no #Shorts; optional, but it helps the first impressions');
+  let related = null;
+  if (isShort && m.related) {
+    try { related = String((await loadMeta(m.related)).title || m.related); }
+    catch { E(`meta.js related: "${m.related}" is not a video with a meta.js`); }
+  } else if (isShort) Wn('Short has no `related: \'<long-video slug>\'` in meta.js; the Related-video link is what turns Short views into long-video views');
+
   // --- chapters
-  const ch = m.chapters === false ? [] : chapters(timing, m.chapters || {});
-  if (m.chapters !== false && ch.length < 3) Wn(`only ${ch.length} chapter(s); YouTube needs at least 3 to show chapters (add \`chapter\` to scenes in script.js)`);
+  const ch = m.chapters === false || isShort ? [] : chapters(timing, m.chapters || {});
+  if (!isShort && m.chapters !== false && ch.length < 3) Wn(`only ${ch.length} chapter(s); YouTube needs at least 3 to show chapters (add \`chapter\` to scenes in script.js)`);
   const chapterBlock = ch.map((c) => `${c.time} ${c.label}`).join('\n');
 
   // --- hashtags and tags
@@ -113,7 +123,7 @@ export async function meta(slug, flags = {}) {
     else { thumbFile = path.join(odir, 'thumbnail.jpg'); fs.copyFileSync(chosen.file, thumbFile); }
     if (r.made.some((x) => x.errors.length)) E('thumbnail.js threw an error (see above)');
   } else if (m.thumbnail !== false && flags.thumbnail !== false) {
-    Wn('no thumbnail.js — using a still from the video. A designed thumbnail gets far more clicks (docs/thumbnails.md).');
+    if (!isShort) Wn('no thumbnail.js — using a still from the video. A designed thumbnail gets far more clicks (docs/thumbnails.md).');
     const th = m.thumbnail || {};
     let at = Number(flags.thumb ?? th.at);
     if (!Number.isFinite(at)) {
@@ -147,7 +157,7 @@ export async function meta(slug, flags = {}) {
     title, altTitles: m.altTitles || [], description, tags, hashtags,
     category: m.category || 'Education', language: m.language || 'en', madeForKids: false,
     chapters: ch.map(({ time, label, start }) => ({ time, label, seconds: Math.round(start) })),
-    duration: Math.round(timing.duration), posts,
+    duration: Math.round(timing.duration), posts, short: isShort, related: m.related || null,
     files: { video: `${slug}.mp4`, thumbnail: thumbFile && 'thumbnail.jpg', captions: srtOut && `${slug}.srt` },
   };
   const bar = (s) => `==== ${s} ${'='.repeat(Math.max(4, 70 - s.length))}`;
@@ -156,6 +166,7 @@ export async function meta(slug, flags = {}) {
     ...(data.altTitles.length ? [bar('ALTERNATIVE TITLES (for A/B tests)'), ...data.altTitles, ''] : []),
     bar(`DESCRIPTION (${description.length}/${LIMITS.description})`), description, '',
     bar(`TAGS (${tl}/${LIMITS.tags}) paste into the Tags field`), tags.join(', '), '',
+    ...(related ? [bar('SHORT: after uploading, in YouTube Studio'), `Related video: ${related}`, 'Upload the long video first, so the link exists on day one.', ''] : []),
     bar('SETTINGS'), `Category: ${data.category}`, `Language: ${data.language}`, 'Audience: not made for kids',
     `Thumbnail: ${data.files.thumbnail || '(none)'}`, `Captions: ${data.files.captions || '(none)'}`, '',
     ...Object.entries(posts).flatMap(([k, v]) => [bar(`POST: ${k.toUpperCase()} (${v.length}${LIMITS[k] ? '/' + LIMITS[k] : ''})`), v, '']),

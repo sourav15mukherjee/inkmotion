@@ -87,6 +87,8 @@ export function inspect(ink, scenes, { scene = null } = {}) {
         if (!bleed) {
           if (rect.l < -3 || rect.t < -3 || rect.r > W + 3 || rect.b > H + 3) add('error', sc.id, 'clip' + snip(block), `text ${snip(block)} is cut off by the frame edge ${at}`);
           else if (rect.l < 44 || rect.t < 30 || rect.r > W - 44 || rect.b > H - 50) add('warn', sc.id, 'safe' + snip(block), `text ${snip(block)} sits inside the edge safe-margin ${at}`);
+          // vertical (Shorts): YouTube draws its title, buttons and progress over the bottom and the right edge
+          else if (H > W && (rect.b > H - 420 || (rect.r > W - 150 && rect.b > H * 0.45) || rect.t < 160)) add('warn', sc.id, 'short' + snip(block), `text ${snip(block)} sits under the Shorts overlay (keep text between y 160 and ${H - 420}, and clear of the right 150 px in the lower half) ${at}`);
         }
         const fs = parseFloat(getComputedStyle(block).fontSize);
         const scale = block.offsetHeight ? block.getBoundingClientRect().height / k / block.offsetHeight : 1;

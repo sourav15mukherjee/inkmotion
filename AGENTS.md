@@ -152,9 +152,27 @@ description over 5,000, tags over 500 in total, `<` or `>` anywhere, hashtags wi
   add to the title, a curiosity gap, nothing in the bottom-right corner. Check the review sheet at phone size. Offer the
   other variants for YouTube's Test & compare.
 
+## Shorts (vertical, 15–60 s)
+
+A Short is its own video folder (e.g. `videos/<slug>-short/`) that promotes a long video with its strongest hook.
+Start one with `npm run new -- <slug>-short --short` (vertical notebook starter, Shorts pacing, `meta.js` with
+`related`). Set `related: '<long slug>'` in its `meta.js`: `meta` then prints the *Related video* line to set in
+YouTube Studio, and skips chapters and custom thumbnails, which Shorts don't use.
+In `script.js` set `size: { w: 1080, h: 1920 }`, `captions: true`, `hud: false` on every scene, and tighter pacing
+(`pacing: { sentence: 0.3, beat: 0.35, question: 0.25, chapter: 0 }`, voice speed 1). The same commands work: build,
+frames, check, render, meta. Make 2–3 Shorts per long video, each a different angle. Shape: a claim the viewer can test (best) or the hook question in the first 2 s, one surprising sourced fact, one picture of why,
+then "full video ↓" (set the full video as the Short's *Related video* in YouTube Studio).
+
+- Design in a 1080-wide column with 80 px side margins. Keep all text between y 160 and y 1250: YouTube draws the
+  title, buttons and captions area over the bottom, and buttons over the right edge. `check` warns about both.
+- Reuse the long video's helpers by import (`import { glow } from '../../<slug>/scenes/_helpers.js'`).
+- Claims must come from the long video's `sources.md`; put a short source label on screen.
+
 ## Definition of done
 
 - [ ] 4–8 minutes, one clear thesis, a hook in the first 10 seconds, a concrete takeaway at the end
+- [ ] At least four insights from the insight bar (`docs/craft.md` §1b), each sourced in `sources.md`, and a one-line
+      uniqueness check against the top search results
 - [ ] Every scene inspected via `frames`; no overlaps, nothing cut off, nothing cramped or lost in empty space
 - [ ] `npm run check` → 0 errors, warnings fixed or consciously accepted
 - [ ] `npm run render` succeeded; report the output path, duration and anything not verified (you cannot hear the audio —

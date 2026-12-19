@@ -63,7 +63,7 @@ async function mainThumb(script) {
   const src = await (await fetch(url)).text();
   if (/^\s*</.test(src) || src === 'not found') throw new Error(`missing file videos/${slug}/thumbnail.js`);
   const mod = await import(url);
-  await preloadIcons(src, mod.icons);
+  await preloadIcons(src, [...(mod.icons || []), 'pencil']);
   const variants = typeof mod.default === 'function' ? { main: mod.default } : { ...(mod.default || {}) };
   const names = Object.keys(variants).filter((k) => typeof variants[k] === 'function');
   if (!names.length) throw new Error('thumbnail.js must `export default function (ctx) {…}` or `export default { a: fn, b: fn }`');
@@ -109,6 +109,7 @@ async function main() {
   ink.script = script; ink.timing = timing;
   const { w: W, h: H } = script.size;
   stage.style.width = W + 'px'; stage.style.height = H + 'px';
+  stage.classList.toggle('vertical', H > W);           // Shorts layout (captions above the YouTube overlay)
   document.title = `${script.title || slug} — inkmotion`;
 
   const fams = ['Bricolage Grotesque Variable', 'Inter Variable', 'Caveat Variable', 'JetBrains Mono Variable'];
@@ -152,7 +153,7 @@ async function main() {
       const src = await (await fetch(url)).text();
       if (/^\s*</.test(src) || src === 'not found') throw new Error(`missing file videos/${slug}/scenes/${sc.id}.js`);
       const mod = await import(url);
-      await preloadIcons(src, mod.icons);
+      await preloadIcons(src, [...(mod.icons || []), 'pencil']);
       if (typeof mod.default !== 'function') throw new Error('scene file must `export default function (ctx) { ... }`');
       await mod.default(ctx);
     } catch (e) {

@@ -12,7 +12,9 @@ export async function check(slug, flags = {}) {
 
   // ---- script-level
   const mins = timing.duration / 60;
-  if (!flags.any && (timing.duration < 240 || timing.duration > 480)) add('warn', '-', `total length ${fmtTime(timing.duration)} is outside the 4–8 minute target`);
+  const vertical = script.size && script.size.h > script.size.w;
+  if (vertical && !flags.any && (timing.duration < 15 || timing.duration > 60)) add('warn', '-', `total length ${fmtTime(timing.duration)} is outside the 15–60 s Shorts target`);
+  if (!vertical && !flags.any && (timing.duration < 240 || timing.duration > 480)) add('warn', '-', `total length ${fmtTime(timing.duration)} is outside the 4–8 minute target`);
   for (const sc of timing.scenes) {
     if (sc.dur > 55) add('warn', sc.id, `scene runs ${sc.dur.toFixed(0)}s — split it; aim for 15–40s per scene`);
     for (const b of sc.beats) {

@@ -4,11 +4,13 @@ import { createAnim } from './anim.js';
 import { createSketch } from './sketch.js';
 import { createComponents } from './components.js';
 import { createFx } from './fx.js';
+import { createNotebook } from './notebook.js';
 
 export function createKit(ctx) {
   const anim = createAnim(ctx);
   const comps = createComponents(ctx, anim);
   const fx = createFx(ctx);
+  const nb = createNotebook(ctx, comps, fx);
   return {
     // dom
     h, s, fmt, place,
@@ -23,5 +25,6 @@ export function createKit(ctx) {
     ...anim,
     ...comps,
     ...fx,
+    ...nb,
   };
 }

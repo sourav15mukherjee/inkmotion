@@ -82,6 +82,22 @@ Options: `stroke width rough fill fillStyle ('hachure' | 'solid' | 'cross-hatch'
 | `kit.donut({ value: 0..1, label })` → `.fill(at)` · `kit.funnel({ stages })` → `.in(at)` | |
 | `kit.loop({ cx, cy, r, items: [{ label, icon, color }] })` → `.in(at)`, `.turn(at)`, `.nodes`, `.arcs` | flywheel |
 
+## Notebook look
+
+Ruled paper, a red margin, handwriting and sticky notes: the style of the QR video (its long video got 5–15× the early
+views of the dark-theme ones; see `docs/lessons.md`). Works in landscape and in Shorts. Use `theme: 'paper'`.
+
+| Call | Does |
+|---|---|
+| `kit.notebook({ margin, color, lines })` | paper background + red margin line (x 210, or 90 in a Short; `margin: false` for none). Call first, instead of `kit.bg()`. |
+| `kit.note(str, o)` | handwritten note, 57 px by default (Caveat reads small, so this matches 44 px body text). Any `kit.text` option. |
+| `kit.sticky(str, { x, y, w, h, tilt, color, size })` | tilted sticky note with handwriting; reveal/exit it like any element. |
+| `kit.pencil([{ at, dur, fn: u => [x, y] }])` | a pencil that rides along drawing runs (pair each run with a `kit.draw`); hidden between runs. |
+| `kit.band(y, { pad })` | a centred column across the safe width: where centred titles go, in either orientation. |
+
+Draw with `kit.sketch({ boil: true })` so lines shimmer like pencil. Mark with `kit.mark(…, { type: 'underline' })`
+rather than circles that cut through handwriting.
+
 ## Atmosphere
 
 | | |

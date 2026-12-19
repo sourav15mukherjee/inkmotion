@@ -102,7 +102,8 @@ export async function render(slug, flags = {}) {
     fs.rmSync(tmp, { recursive: true, force: true });
     const mb = fs.statSync(outFile).size / 1e6;
     ok(`${paint('bold', path.relative(process.cwd(), outFile))}  ${fmtTime(to - from)} · ${mb.toFixed(1)} MB · rendered in ${fmtTime((Date.now() - t0) / 1000)}`);
-    if (timing.duration < 240 || timing.duration > 480) warn(`Video is ${fmtTime(timing.duration)} — outside the 4–8 minute target.`);
+    if (script.size.h > script.size.w) { if (timing.duration > 60) warn(`Short is ${fmtTime(timing.duration)} — keep Shorts to 60 s or less.`); }
+    else if (timing.duration < 240 || timing.duration > 480) warn(`Video is ${fmtTime(timing.duration)} — outside the 4–8 minute target.`);
     return outFile;
   } finally {
     if (first) await first.close().catch(() => {});

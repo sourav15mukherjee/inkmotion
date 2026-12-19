@@ -58,6 +58,23 @@ Quota (per Google's docs): 100 searches a day; each scored topic uses 1 search p
 for 7 days in `research/.cache/`, so re-running a report costs nothing; `--fresh` ignores the cache, `--limit N` scores
 only the first N, `--no-youtube` skips competition.
 
+## Researching a chosen topic (the claim ledger)
+
+Once a topic is picked, research it before writing a word of script; a background research agent works well. Ask for
+`videos/<slug>/sources.md` with:
+
+- **Verified claims**: claim, source (DOI or URL), and a label: `[V]` read in the source itself, `[S]` reliable
+  secondary, `[U]` unverified. Exact numbers in the source's own wording.
+- **Insight candidates**, ranked by surprise × solidity, sorted into the categories of the insight bar in
+  `docs/craft.md` (primary-source detail, how we know, worked number, misconception, live demo, frontier, cross-link,
+  scale shift). Ask specifically for the original experiments, what is still disputed, and numbers that can be
+  worked on screen.
+- **Unverified or contested**: what not to state as fact, and how to word it if used ("he later said…").
+- **Myths to avoid**, with the evidence against each.
+- **Uniqueness check**: what the top results in the topic report promise, and which insights they don't.
+
+Prefer primary papers, then textbooks and university or society pages. Never invent a citation; mark it `[U]`.
+
 ## Honesty rules
 
 - Report numbers as the tool found them, with the date. Do not round a demand-only run into "low competition".

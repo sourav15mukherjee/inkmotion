@@ -9,7 +9,7 @@ const HELP = `
 ${paint('bold', 'inkmotion')} — narrated, animated videos from code
 
   ${paint('cyan', 'doctor')}                     verify Node, browser, ffmpeg, voice
-  ${paint('cyan', 'new')} <slug>                 scaffold videos/<slug> from the template
+  ${paint('cyan', 'new')} <slug>                 scaffold videos/<slug> from the template (--short: a vertical Short)
   ${paint('cyan', 'build')} [video]              narration → timeline → audio mix → captions
   ${paint('cyan', 'frames')} [video]             contact sheets, one per scene → build/frames/*.jpg
       --scene a,b              only these scenes        --cols 2      bigger tiles
@@ -57,11 +57,11 @@ async function doctor() {
   if (bad) { fail(`${bad} problem(s)`); process.exitCode = 1; } else ok('Ready.');
 }
 
-function newVideo(slug) {
+function newVideo(slug, flags = {}) {
   if (!slug || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) throw new UserError('Usage: new <slug>   (lowercase letters, digits, dashes)');
   const dst = path.join(VIDEOS, slug);
   if (fs.existsSync(dst)) throw new UserError(`videos/${slug} already exists`);
-  copyDir(path.join(ROOT, 'templates', 'video'), dst);
+  copyDir(path.join(ROOT, 'templates', flags.short ? 'short' : 'video'), dst);
   ok(`Created videos/${slug}. Edit script.js first, then scenes/*.js. Read AGENTS.md for the workflow.`);
 }
 
@@ -103,7 +103,7 @@ async function main() {
   const { pos, flags } = parseArgs(rest);
   switch (cmd) {
     case 'doctor': return doctor();
-    case 'new': return newVideo(pos[0]);
+    case 'new': return newVideo(pos[0], flags);
     case 'pack': return pack();
     case 'build': { const { build } = await import('./node/build.mjs'); await build(resolveSlug(pos[0]), {}); return; }
     case 'frames': { const { frames } = await import('./node/frames.mjs'); await frames(resolveSlug(pos[0]), flags); return; }

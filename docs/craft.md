@@ -20,6 +20,33 @@ The engine guarantees sharp pixels and exact sync. Whether the video is *good* i
 - **Be honest.** No invented statistics. If you illustrate with numbers, make them obviously illustrative.
 - Add anything the voice may mangle to `lexicon` (acronyms, product names).
 
+## 1b. The insight bar: go beyond the standard explainer
+
+Most explainers on a popular topic say the same textbook things. A viewer should leave with something they could not
+have got from the top three search results. Before writing the script, pick **at least four** of these from the claim
+ledger (every one sourced, labelled in `sources.md`), and build scenes around them, not around the textbook summary:
+
+1. **The primary-source detail.** A number, method or sentence from the original paper that summaries leave out
+   (Hodgkin & Huxley's equations predicted 18.8 m/s; they measured 21.2).
+2. **How we know.** The experiment that settled it, told so the viewer could imagine running it, and what it could not
+   prove (Loewi's two frog hearts; Helmholtz timing a frog nerve).
+3. **The worked number.** Compute something on screen from sourced quantities, in human terms (a signal from toe to
+   brain at ~50 m/s takes tens of milliseconds; light would take a few nanoseconds). Label the arithmetic as yours.
+4. **The misconception, dissected.** Not just "myth: false", but why it is believable and what the evidence shows.
+5. **The live demo.** Something the viewer tests on themselves while watching (an illusion, a mirror-letter trick,
+   a timing test). It turns a claim into an experience.
+6. **The frontier.** What is still unknown or disputed, who disagrees, and what result would settle it. Say
+   "nobody knows yet" when that is true; it is rarer and more interesting than false certainty.
+7. **The cross-link.** A real connection to another field (nerve fibres and telegraph cables share the same equation;
+   predictive coding and language models share a goal). Only if a source makes the link.
+8. **The scale shift.** Make a number felt (86 billion neurons: counting one per second takes about 2,700 years).
+
+**Uniqueness check.** Read the titles and descriptions of the top results in the topic report. Write one line in
+`sources.md` saying which of your insights they don't promise. If the answer is "none", dig further before scripting.
+
+**Never fake depth.** An insight that cannot be sourced is cut, not softened into a vague claim. Synthesis and
+analogies are allowed, labelled as such.
+
 ## 2. Visual language
 
 - **Show, don't caption.** The screen must never be a transcript of the narration. Put 3–7 words on screen and let the

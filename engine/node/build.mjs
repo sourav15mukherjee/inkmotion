@@ -39,7 +39,7 @@ export async function buildTiming(slug, { quiet = false } = {}) {
     if (!r.cached) { made++; if (!quiet && process.stdout.isTTY) process.stdout.write(`\r  voiced ${i + 1}/${beats.length}   `); }
   }
   if (made && !quiet && process.stdout.isTTY) process.stdout.write('\r');
-  for (const f of fs.readdirSync(cacheDir)) if (!used.has(f)) fs.rmSync(path.join(cacheDir, f), { force: true });
+  if (fs.existsSync(cacheDir)) for (const f of fs.readdirSync(cacheDir)) if (!used.has(f)) fs.rmSync(path.join(cacheDir, f), { force: true });
   const aligned = readJSON(path.join(bdir, 'words.json'), {});
   const words = aligned.hash === undefined ? {} : (aligned.words || {});
   const timing = computeTiming(script, durs, words, segs);
