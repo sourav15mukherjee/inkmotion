@@ -100,9 +100,9 @@ export async function ffmpeg(args, { quiet = true } = {}) {
 export function cpuCount() { return os.cpus()?.length || 4; }
 
 export function fmtTime(s) {
-  const m = Math.floor(s / 60);
-  const sec = s - m * 60;
-  return `${m}:${sec.toFixed(1).padStart(4, '0')}`;
+  const t = Math.round(s * 10);              // round first, so 179.97 s reads 3:00.0, not 2:60.0
+  const m = Math.floor(t / 600);
+  return `${m}:${((t - m * 600) / 10).toFixed(1).padStart(4, '0')}`;
 }
 
 export function srtTime(s, sep = ',') {

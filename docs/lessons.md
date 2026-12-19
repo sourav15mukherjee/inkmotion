@@ -105,3 +105,19 @@ videos). Read after `craft.md`. Their sources are not part of this repo; the les
   inner layer.
 - **`new --short`** scaffolds a Short; `meta.js` `related:` links it to its long video.
 - A video with no narrated beats (holds only) used to crash `build`; fixed.
+
+## Round 9: JPEG, computed on screen (2026-12-20)
+
+- **Run the real algorithm in the scene.** A ~200-line JPEG encoder (DCT, the standard's tables, libjpeg quality
+  scaling) made every number, tile and artifact on screen genuine, the same way real QR matrices did. Viewers can
+  pause and check, and the research agent's corrections became visible facts, not caveats.
+- **Test a claim before you say it.** "Re-save a JPEG and it rots" is mostly a myth: at the same settings it settles.
+  Running both versions in our encoder (40 saves, plain versus 1-pixel crop each time) gave the honest Short.
+- **A `<canvas>` repaint is invisible to `check`.** Live redraws (rebuilding a tile pattern by pattern, a quality
+  slider) read as "dead air"; add a mark, arrow or counter alongside, and look at the frames for overlaps with canvases.
+- **Show a rising counter only as fast as the narration counts.** "After a handful it looks right" needs the counter
+  near 10 at that word: pace it piecewise off cues, not one curve across the beat.
+- **Compare like with like.** A "before / after N saves" panel must crop the same region from both, or the viewer sees
+  a tree vanish and blames the codec.
+- **Notebook scenes need `hud: false`:** the chapter HUD sits on the red margin.
+- Lucide renamed `alert-triangle` to `triangle-alert`; sketch `dash` takes an array (`[8, 8]`), not a string.
