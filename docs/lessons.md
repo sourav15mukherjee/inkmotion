@@ -121,3 +121,10 @@ videos). Read after `craft.md`. Their sources are not part of this repo; the les
   a tree vanish and blames the codec.
 - **Notebook scenes need `hud: false`:** the chapter HUD sits on the red margin.
 - Lucide renamed `alert-triangle` to `triangle-alert`; sketch `dash` takes an array (`[8, 8]`), not a string.
+
+## Round 10: illustrated worlds
+
+- Draw the scene as a place, not a slide: sky, far, middle and near layers, one light source, and a character who reacts to the narration.
+- One "light" value (0–1) mixed into every fill lets the story change the whole picture at once.
+- Canvas motion is invisible to `check`. Use `w.event(...)` only where something really changes; the dead-air warnings it leaves are usually right.
+- Shading illusions: dark at the top of a dip reads as a hole, bright at the top reads as a bump. Look at the frames, a flipped sign is easy to miss in code.

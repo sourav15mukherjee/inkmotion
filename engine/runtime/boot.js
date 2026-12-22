@@ -56,7 +56,7 @@ function grainTile() {
 async function mainThumb(script) {
   const { w: W, h: H } = script.size;
   stage.style.width = W + 'px'; stage.style.height = H + 'px';
-  const fams = ['Bricolage Grotesque Variable', 'Inter Variable', 'Caveat Variable', 'JetBrains Mono Variable'];
+  const fams = ['Bricolage Grotesque Variable', 'Inter Variable', 'Caveat Variable', 'JetBrains Mono Variable', 'Rubik Variable'];
   await Promise.all(fams.flatMap((f) => [400, 700, 800, 900].map((wt) => document.fonts.load(`${wt} 40px "${f}"`, 'Hamburgefonstiv 0123').catch(() => {}))));
   defs();
   const url = `/videos/${slug}/thumbnail.js?${bust}`;
@@ -109,6 +109,7 @@ async function main() {
   ink.script = script; ink.timing = timing;
   const { w: W, h: H } = script.size;
   stage.style.width = W + 'px'; stage.style.height = H + 'px';
+  if (script.look) stage.classList.add(`look-${script.look}`);   // e.g. look: 'world' → caption style
   stage.classList.toggle('vertical', H > W);           // Shorts layout (captions above the YouTube overlay)
   document.title = `${script.title || slug} — inkmotion`;
 

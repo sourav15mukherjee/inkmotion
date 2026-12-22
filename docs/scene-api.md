@@ -121,3 +121,24 @@ Tokens: `--bg --ink --dim --mute --line --a1…--a5`, fonts `--font-display --fo
 - Lint escapes when intentional: `data-bleed` (text may leave the frame), `data-fine` (small text),
   `data-overlap-ok`, `data-check="off"`.
 - A scene that throws shows a red error card in the frames and is listed by `check`.
+
+## Illustrated worlds (`theme: 'world'`, `look: 'world'`)
+
+Full-bleed flat-vector scenes on one canvas: no cards, no paper, no grain. In `script.js` set `theme: 'world', look: 'world',
+hud: false, grain: false` (`look` also switches captions to big outlined type).
+
+```js
+const A = kit.art, st = kit.starfield('night', 200);
+const w = kit.world({ cam: { x: 960, y: 540, z: 1.1 } });          // camera centre + zoom
+w.screen((g, t) => { /* sky, in stage px */ });
+w.layer(0.1, (g, t) => A.stars(g, st, t));                          // depth 0 = far, 1 = focus plane, >1 = near (parallax)
+w.layer(1, (g, t) => A.explorer(g, 430, 800, t, { mood: 'wow', look: [1, -1], arms: [0.3, 1.4] }));
+w.to(2, { x: 1100, z: 1.3 }, 3);                                    // move the camera
+w.event(beat('gone').start);                                        // tell `check` the drawing changes here
+kit.pop(kit.shout('Gone.', { x: 960, y: 80, anchor: 'tc' }), beat('gone').start);
+```
+
+- Layers are pure functions of `t` (seconds in the scene). Time helpers: `ramp(t, a, b)`, `spring(t, a)`, `bump(t, a, w)`, `lerp`.
+- Colour: `mix('#rrggbb', '#rrggbb', u)` and `alpha(hex, a)`. Relight a whole scene by mixing every fill by one 0–1 value.
+- Shapes: `cel` (two-tone shading for any path), `orb` + `moonSurface` / `earthSurface`, `cloud`, `ridge`, `halo`, `glow`, `sparkle`, `blob`.
+- `explorer(g, x, y, t, { scale, rot, look, mood: 'calm' | 'wow' | 'worried', arms: [l, r], walk, suit })`: (x, y) is the feet.

@@ -5,12 +5,14 @@ import { createSketch } from './sketch.js';
 import { createComponents } from './components.js';
 import { createFx } from './fx.js';
 import { createNotebook } from './notebook.js';
+import { createWorld, art } from './world.js';
 
 export function createKit(ctx) {
   const anim = createAnim(ctx);
   const comps = createComponents(ctx, anim);
   const fx = createFx(ctx);
   const nb = createNotebook(ctx, comps, fx);
+  const wd = createWorld(ctx);
   return {
     // dom
     h, s, fmt, place,
@@ -26,5 +28,8 @@ export function createKit(ctx) {
     ...comps,
     ...fx,
     ...nb,
+    ...wd,
+    /** Pure drawing + timing helpers for kit.world() layers. */
+    art,
   };
 }
