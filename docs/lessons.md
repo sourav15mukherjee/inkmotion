@@ -129,3 +129,13 @@ videos). Read after `craft.md`. Their sources are not part of this repo; the les
 - Canvas motion is invisible to `check`. Use `w.event(...)` only where something really changes; the dead-air warnings it leaves are usually right.
 - Shading illusions: dark at the top of a dip reads as a hole, bright at the top reads as a bump. Look at the frames, a flipped sign is easy to miss in code.
 - Narration sounds robotic when every gap is the same length. Vary them: about 0.4 s at commas, 0.8 to 1.3 s between thoughts, longest after a surprise. Aim for 120 to 135 words a minute overall.
+
+## Round 11: a full video in the illustrated-world look
+
+- **`kit.art.glow` is for dark skies only.** It adds light, so on a daytime or teal sky it blows out to white-cyan. By day use `kit.art.halo` rings.
+- **Big white type disappears over white clouds and pale rock.** Move the cloud, or use a dark ink colour with `textShadow: 'none'`.
+- **Zooming in cuts off whoever stands at the edge.** After every `.to({ z })`, look for a half-cut character; about 1.1 is usually enough.
+- **Hold a scary or funny thing back until its line.** Characters visible from the first frame spoil their own reveal: gate them with a ramp and let them rise from behind a ridge.
+- **Show "same size" side by side.** Two objects joined by dashed guide lines prove it; one object covered by a finger only claims it.
+- **Thumbnails can use the world look**: draw on a plain canvas appended to `root` with `kit.art`, and keep words and characters in separate areas.
+- Run `build` once before running `frames` and `check` in parallel.

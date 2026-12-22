@@ -202,7 +202,7 @@ async function synthPaced(displayText, voice, lexicon, cacheDir, { sentencePause
     });
     if (split) {                                     // the voice runs straight through a [mark]: voice the two halves on their own
       queue.splice(k, 1, { text: ws.slice(0, split.at).join(' '), gap: split.s }, { text: ws.slice(split.at).join(' '), gap: queue[k].gap });
-      parts.pop(); k--; continue;
+      k--; continue;                                 // the unsplit clip stays listed in `parts`, so the cache keeps it
     }
     pieces.push(...mine);
     const mark = queue[k].gap != null ? { s: queue[k].gap } : marks.find((m) => m.after === word0 + ws.length - 1);
