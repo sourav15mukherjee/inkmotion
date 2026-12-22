@@ -7,7 +7,7 @@ export default {
   size: { w: 1080, h: 1920 },
   captions: true,
   voice: { provider: 'kokoro', voice: 'af_heart', speed: 1 },
-  pacing: { sentence: 0.3, beat: 0.35, question: 0.25, chapter: 0 },
+  pacing: { natural: true, sentence: 0.55, beat: 0.7, question: 0.3, chapter: 0 },
   music: { preset: 'warm' },
   lexicon: {},
   scenes: [

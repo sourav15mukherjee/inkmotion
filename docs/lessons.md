@@ -128,3 +128,4 @@ videos). Read after `craft.md`. Their sources are not part of this repo; the les
 - One "light" value (0–1) mixed into every fill lets the story change the whole picture at once.
 - Canvas motion is invisible to `check`. Use `w.event(...)` only where something really changes; the dead-air warnings it leaves are usually right.
 - Shading illusions: dark at the top of a dip reads as a hole, bright at the top reads as a bump. Look at the frames, a flipped sign is easy to miss in code.
+- Narration sounds robotic when every gap is the same length. Vary them: about 0.4 s at commas, 0.8 to 1.3 s between thoughts, longest after a surprise. Aim for 120 to 135 words a minute overall.

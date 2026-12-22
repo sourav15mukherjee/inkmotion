@@ -20,6 +20,21 @@ export const DEFAULTS = {
   voice: { provider: 'kokoro', voice: 'af_heart', speed: 1, dtype: 'fp32' },
 };
 
+/** pacing: 'natural' — conversational delivery. `phrase` is the least silence at a comma; `vary` lets longer sentences breathe longer. */
+export const NATURAL = { sentence: 0.8, beat: 1.05, question: 0.75, chapter: 1.4, phrase: 0.3, vary: true };
+
+/** Pull `[0.6]` pause marks out of narration: { text, marks: [{ after: wordIndex, s }], end } (end = mark after the last word). */
+export function pauseMarks(say) {
+  const marks = [], words = [];
+  for (const w of splitWords(say.replace(/\s*\[(\d*\.?\d+)\]\s*/g, ' [$1] '))) {
+    const m = /^\[(\d*\.?\d+)\]$/.exec(w);
+    if (m) { if (words.length) marks.push({ after: words.length - 1, s: Number(m[1]) }); } else words.push(w);
+  }
+  if (!marks.length) return { text: say, marks, end: null };
+  const last = marks[marks.length - 1], atEnd = last.after === words.length - 1;
+  return { text: words.join(' '), marks: atEnd ? marks.slice(0, -1) : marks, end: atEnd ? last.s : null };
+}
+
 export function normalizeScript(raw) {
   if (!raw || !Array.isArray(raw.scenes)) throw new Error('script.js must `export default { scenes: [...] }`');
   const s = { ...raw };
@@ -32,7 +47,7 @@ export function normalizeScript(raw) {
   s.sfx = raw.sfx === false ? { enabled: false } : { enabled: true, gain: 1, ...(raw.sfx || {}) };
   s.hud = raw.hud === false ? { progress: false, chapter: false } : { progress: true, chapter: true, ...(raw.hud || {}) };
   s.captions = !!raw.captions;
-  s.pacing = { ...DEFAULTS.pacing, ...(raw.pacing || {}) };
+  s.pacing = raw.pacing === 'natural' ? { ...NATURAL } : { ...DEFAULTS.pacing, ...(raw.pacing?.natural ? NATURAL : {}), ...(raw.pacing || {}) };
   const seen = new Set();
   s.scenes = raw.scenes.map((sc, i) => {
     if (!sc.id || !/^[a-z0-9][a-z0-9-_]*$/i.test(sc.id)) throw new Error(`scene #${i + 1} needs an id (letters, digits, - or _), got: ${JSON.stringify(sc.id)}`);
@@ -46,6 +61,8 @@ export function normalizeScript(raw) {
       if (bseen.has(beat.id)) throw new Error(`scene "${sc.id}": duplicate beat id "${beat.id}"`);
       bseen.add(beat.id);
       beat.say = (beat.say || '').trim();
+      const pm = pauseMarks(beat.say);
+      if (pm.marks.length || pm.end != null) { beat.say = pm.text; beat.marks = pm.marks; if (pm.end != null) beat.gap = pm.end; }
       if (!beat.say && !(beat.hold > 0)) throw new Error(`scene "${sc.id}" beat "${beat.id}": needs \`say\` text or a \`hold\` duration`);
       return beat;
     });
@@ -67,7 +84,7 @@ export function normalizeScript(raw) {
 export function scriptHash(script) {
   const core = JSON.stringify({
     v: script.voice, l: script.lexicon, p: script.pacing,
-    s: script.scenes.map((sc) => [sc.id, sc.padIn, sc.padOut, sc.gap, sc.transition, sc.beats.map((b) => [b.id, b.say, b.hold || 0, b.gap ?? null, b.lead || 0])]),
+    s: script.scenes.map((sc) => [sc.id, sc.padIn, sc.padOut, sc.gap, sc.transition, sc.beats.map((b) => [b.id, b.say, b.hold || 0, b.gap ?? null, b.lead || 0, ...(b.marks?.length ? [b.marks] : [])])]),
   });
   let h = 0x811c9dc5;
   for (let i = 0; i < core.length; i++) { h ^= core.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }

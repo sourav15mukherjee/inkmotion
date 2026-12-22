@@ -5,6 +5,7 @@ export default {
   title: 'My video',
   theme: 'night',                       // default theme: night | paper | chalk | dawn  (override per scene)
   voice: { provider: 'kokoro', voice: 'af_heart', speed: 1 },
+  pacing: 'natural',                                // conversational breaths; [0.8] inside `say` adds an exact pause
   lexicon: { SaaS: 'sass' },            // on-screen spelling → how the voice should say it
   music: { preset: 'warm' },            // warm | focus | bright | deep — or `music: false`
   scenes: [

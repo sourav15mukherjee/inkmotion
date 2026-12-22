@@ -79,6 +79,9 @@ export default {
   `pacing: { sentence: 0.55, beat: 0.65, question: 0.5, chapter: 1.2 }` — silence between sentences inside a beat (each
   sentence is voiced separately, so cues stay exact), after each beat, extra after a "?", and extra before a new chapter.
   Give a big line room with `lead`/`gap` on that beat. Rushed narration is the most common listener complaint.
+  **Use `pacing: 'natural'` for new videos** (or `{ natural: true, sentence: 0.55 }` to adjust): longer breaths, real pauses at
+  commas, and more air after longer sentences. Place an exact pause anywhere with a mark: `say: "So, [0.6] let's delete it. [1.6]"`
+  (seconds; never shown or spoken). Put marks before a punchline and after a surprising fact, and keep voice speed near 0.9.
 - Changing narration → run `build` again. Changing only scene code → no rebuild needed.
 - Voices: Kokoro `af_heart` (default), `af_bella`, `am_michael`, `am_fenrir`, `bm_george`, `bf_emma`… For premium narration set
   `voice: { provider: 'elevenlabs', voice: '<voice id>' }` with `ELEVENLABS_API_KEY`, or `provider: 'openai'` with
@@ -159,7 +162,7 @@ Start one with `npm run new -- <slug>-short --short` (vertical notebook starter,
 `related`). Set `related: '<long slug>'` in its `meta.js`: `meta` then prints the *Related video* line to set in
 YouTube Studio, and skips chapters and custom thumbnails, which Shorts don't use.
 In `script.js` set `size: { w: 1080, h: 1920 }`, `captions: true`, `hud: false` on every scene, and tighter pacing
-(`pacing: { sentence: 0.3, beat: 0.35, question: 0.25, chapter: 0 }`, voice speed 1). The same commands work: build,
+(`pacing: { natural: true, sentence: 0.55, beat: 0.7, question: 0.3, chapter: 0 }`, voice speed about 0.93). The same commands work: build,
 frames, check, render, meta. Make 2–3 Shorts per long video, each a different angle. Shape: a claim the viewer can test (best) or the hook question in the first 2 s, one surprising sourced fact, one picture of why,
 then "full video ↓" (set the full video as the Short's *Related video* in YouTube Studio).
 

@@ -32,7 +32,7 @@ export async function buildTiming(slug, { quiet = false } = {}) {
   if (!quiet) step(`Narration: ${beats.length} beats · ${script.voice.provider}/${script.voice.voice || 'default'}`);
   for (let i = 0; i < beats.length; i++) {
     const { sc, b } = beats[i];
-    const r = await synth(b.say, script.voice, script.lexicon, cacheDir, { sentencePause: script.pacing.sentence });
+    const r = await synth(b.say, script.voice, script.lexicon, cacheDir, { sentencePause: script.pacing.sentence, phrasePause: script.pacing.phrase || 0, vary: !!script.pacing.vary, marks: b.marks || [] });
     const key = beatKey(sc.id, b.id);
     durs[key] = r.dur; files[key] = r.file; used.add(path.basename(r.file));
     if (r.segments) { segs[key] = r.segments; used.add(path.basename(r.file).replace(/\.wav$/, '.json')); for (const p of r.parts || []) used.add(p); }

@@ -6,6 +6,7 @@ import os from 'node:os';
 import { spawn } from 'node:child_process';
 import { ffmpeg, sha1, ensureDir, UserError } from './util.mjs';
 import { readWav, writeWav, trimSilence } from './wav.mjs';
+import { estimateWords, splitWords } from '../shared/timing.js';
 
 export const SR = 48000;
 
@@ -127,7 +128,8 @@ export function splitSentences(text) {
  * boundaries come back as `segments` ([{ text, s, e }], seconds from the beat start) so word timing stays exact.
  * Returns { file, dur, cached, segments? }.
  */
-export async function synth(displayText, voice, lexicon, cacheDir, { sentencePause = 0 } = {}) {
+export async function synth(displayText, voice, lexicon, cacheDir, { sentencePause = 0, phrasePause = 0, vary = false, marks = [] } = {}) {
+  if (phrasePause > 0 || vary || marks.length) return synthPaced(displayText, voice, lexicon, cacheDir, { sentencePause, phrasePause, vary, marks });
   const sentences = sentencePause > 0 ? splitSentences(displayText) : [displayText];
   if (sentences.length < 2) return synthOne(displayText, voice, lexicon, cacheDir);
   const key = cacheKey(spokenText(displayText, lexicon) + `|sentences|${sentencePause}`, voice);
@@ -158,6 +160,68 @@ export async function synth(displayText, voice, lexicon, cacheDir, { sentencePau
   const dur = total / SR;
   const parts = clips.map((c) => path.basename(c.file));
   fs.writeFileSync(metaFile, JSON.stringify({ dur, segments, parts }));
+  return { file, dur, cached: !made, segments, parts };
+}
+
+/** Quiet stretches inside a clip (not at its edges): [{ a, b }] in seconds. */
+function quietRuns(x, minLen = 0.045) {
+  const win = Math.round(SR * 0.01), n = Math.floor(x.length / win), e = new Float32Array(n);
+  let top = 0;
+  for (let i = 0; i < n; i++) { let s = 0; for (let j = i * win; j < (i + 1) * win; j++) s += x[j] * x[j]; e[i] = Math.sqrt(s / win); if (e[i] > top) top = e[i]; }
+  const thr = top * 0.022, runs = [];
+  for (let i = 0, a = -1; i <= n; i++) {
+    if (i < n && e[i] < thr) { if (a < 0) a = i; } else if (a >= 0) { if (a > 5 && i < n - 5 && (i - a) * 0.01 >= minLen) runs.push({ a: a * 0.01, b: i * 0.01 }); a = -1; }
+  }
+  return runs;
+}
+
+/**
+ * Conversational pacing. Each sentence is voiced whole, so its intonation is untouched (split only at a mark where the voice makes no break); the pause the voice already makes at a
+ * comma (or at a [0.6] mark) is then stretched to the length asked for. With `vary`, longer sentences get a longer breath after them.
+ */
+async function synthPaced(displayText, voice, lexicon, cacheDir, { sentencePause, phrasePause, vary, marks }) {
+  const queue = splitSentences(displayText).map((text) => ({ text })), pieces = [], parts = [];
+  let word0 = 0, made = false;
+  for (let k = 0; k < queue.length; k++) {
+    const sent = queue[k].text, ws = splitWords(sent), r = await synthOne(sent, voice, lexicon, cacheDir);
+    made = made || !r.cached; parts.push(path.basename(r.file));
+    const x = readWav(r.file).channels[0], runs = quietRuns(x), est = estimateWords(sent, x.length / SR);
+    let from = 0, w0 = 0, lastRun = -1, split = null;
+    const mine = [];
+    ws.forEach((w, i) => {
+      if (split || i === ws.length - 1) return;
+      const mark = marks.find((m) => m.after === word0 + i), want = mark ? mark.s : /[,;:—–]["')]?$/.test(w) ? phrasePause : 0;
+      if (!want) return;
+      let best = -1, score = 0.55;
+      runs.forEach((q, j) => { if (j <= lastRun) return; const s = Math.abs((q.a + q.b) / 2 - est[i].e) - Math.min(0.25, q.b - q.a); if (s < score) { score = s; best = j; } });
+      if (best < 0) { if (mark) split = { at: i + 1, s: mark.s }; return; }
+      lastRun = best;
+      const q = runs[best], cut = Math.round((q.a + q.b) / 2 * SR);
+      mine.push({ text: ws.slice(w0, i + 1).join(' '), x: x.slice(from, cut), tail: (q.b - q.a) / 2, gap: Math.max(0, want - (q.b - q.a)) });
+      from = cut; w0 = i + 1;
+    });
+    if (split) {                                     // the voice runs straight through a [mark]: voice the two halves on their own
+      queue.splice(k, 1, { text: ws.slice(0, split.at).join(' '), gap: split.s }, { text: ws.slice(split.at).join(' '), gap: queue[k].gap });
+      parts.pop(); k--; continue;
+    }
+    pieces.push(...mine);
+    const mark = queue[k].gap != null ? { s: queue[k].gap } : marks.find((m) => m.after === word0 + ws.length - 1);
+    const breath = mark ? mark.s : sentencePause * (vary ? 0.75 + 0.5 * Math.min(1, ws.length / 16) : 1);
+    pieces.push({ text: ws.slice(w0).join(' '), x: x.slice(from), tail: 0, gap: k < queue.length - 1 ? breath : 0 });
+    word0 += ws.length;
+  }
+  const key = cacheKey(spokenText(displayText, lexicon) + '|paced|' + JSON.stringify([sentencePause, phrasePause, vary, marks]), voice);
+  const file = path.join(ensureDir(cacheDir), `${key}.wav`), out = [], segments = [];
+  let o = 0, lead = 0;
+  for (const p of pieces) {
+    const gapN = Math.round(p.gap * SR);
+    segments.push({ text: p.text, s: o / SR + lead, e: (o + p.x.length) / SR - p.tail });
+    out.push([p.x, o]); o += p.x.length + gapN; lead = p.tail;
+  }
+  const y = new Float32Array(o); for (const [c, at] of out) y.set(c, at);
+  if (!fs.existsSync(file)) writeWav(file, [y], SR);
+  const dur = o / SR;
+  fs.writeFileSync(path.join(cacheDir, `${key}.json`), JSON.stringify({ dur, segments, parts }));
   return { file, dur, cached: !made, segments, parts };
 }
 
